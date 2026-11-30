@@ -8,6 +8,14 @@ Whenever you install or add a new plugin, marketplace, skill, agent, command, MC
 ## Default git branch
 Use `main`, not `master`, as the default branch. When creating a new repo, `git init -b main` (or `git branch -m main` before the first commit) and push as `main`.
 
+## Parallel work: one worktree per agent
+Applies to top-level agents (own session), not subagents. Several agents may work on the same repo at once, so never edit the main checkout.
+- Before changing code in a git repo, create your own worktree and branch from the default branch: `git worktree add ../wt/<repo>/<slug> -b <type>/<slug> main` (`<repo>` = the repo's directory name, `<slug>` = the branch slug, so `fix/login` goes in `../wt/<repo>/login`). Work only inside it; never commit to `main`.
+- Branch names use a conventional prefix: `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `test/`, `perf/`, then a short kebab-case slug (`fix/login-redirect`).
+- Subagents use the worktree and branch of the agent that spawned them, unless the orchestrator says otherwise.
+- Commit on your branch. When done: do NOT merge, rebase onto `main`, remove the worktree or branch, or message an orchestrator (there may be none). Report the result, stop, and wait; the branch and worktree are handled later, or more work arrives in the same session.
+- Skip this for read-only tasks and non-git directories.
+
 <!-- tokenade-scaffold -->
 ## Explore code with the `tokenade` CLI (cheaper than reading whole files)
 Use these only when you don't yet know where code lives — if you know the path, open it directly:

@@ -92,5 +92,15 @@ Symlink only the portable files, with T3 quit: `for f in settings.json client-se
 ## Rust build cache
 `~/.cargo/config.toml`: `[build] target-dir = "$HOME/.cache/cargo-target"` (write the absolute path) so every project and git worktree shares one `target`. Concurrent cargo builds serialize on its lock. Prune with `cargo install cargo-sweep && cargo sweep --time 14 ~/.cache/cargo-target`.
 
+## Shared dev caches (worktrees)
+Agents work in many git worktrees, so set up shared caches for the dev tools a machine uses, to avoid a copy per worktree. Check each tool's current config before writing; skip tools that are not installed.
+- Rust: see above (`target-dir`).
+- Node: use pnpm (one content-addressable store, hard links) or set a shared package cache (`npm config set cache ~/.cache/npm`, yarn `cacheFolder`); `node_modules` itself stays per worktree.
+- Flutter/Dart: shared `PUB_CACHE` (default `~/.pub-cache`) and Gradle `~/.gradle`; leave both at defaults.
+- Python: `uv` shared cache (`UV_CACHE_DIR`, default `~/.cache/uv`); pip's default cache is shared.
+- Go: `GOMODCACHE`/`GOCACHE` are already global.
+- Other tools: find their cache dir setting and point it at `~/.cache/<tool>`.
+Record what was configured here.
+
 ## Maintaining this file
 When the user adds a plugin, tool, MCP server, or secret requirement, update the matching section here. Add plugins/marketplaces to `settings.common.json` (or install them and run `scripts/settings.py`), not just here. `scripts/settings.py` normalizes tokenade absolute paths to `$HOME` / bare `tokenade` when folding edits into `settings.common.json`; still check `git diff settings.common.json` and never commit tokens or `setup-selection.json` (machine-local).
