@@ -74,5 +74,8 @@ When delegating code work, do the design yourself first: read the code, then giv
 a file-level spec (files to create/modify, types + signatures, integration points, step order,
 acceptance checks). Subagents implement, compile, test and commit; they don't design.
 
+## Verify in the `devbox` Linux image (OrbStack)
+For builds/tests/lint that need Linux or toolchains missing on the Mac (SDK bindings, Elixir, CI parity), use `~/dev/dev-setup/scripts/devbox.sh run <cmd>` (cwd mounted at `/work`). Read `~/dev/dev-setup/docker/devbox/README.md` first: contents, build step, caches, limits (single source of truth).
+
 ## Machine-local instructions
 @~/.claude/CLAUDE.local.md
