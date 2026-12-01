@@ -9,12 +9,41 @@ Whenever you install or add a new plugin, marketplace, skill, agent, command, MC
 Use `main`, not `master`, as the default branch. When creating a new repo, `git init -b main` (or `git branch -m main` before the first commit) and push as `main`.
 
 ## Parallel work: one worktree per agent
-Applies to top-level agents (own session), not subagents. Several agents may work on the same repo at once, so never edit the main checkout.
-- Before changing code in a git repo, create your own worktree and branch from the default branch: `git worktree add ../wt/<repo>/<slug> -b <type>/<slug> main` (`<repo>` = the repo's directory name, `<slug>` = the branch slug, so `fix/login` goes in `../wt/<repo>/login`). Work only inside it; never commit to `main`.
+Applies to top-level agents (own session), not subagents. Several agents may work on the same repo at once.
+- Precheck first, reason briefly whether a worktree is needed. Skip it (edit the main checkout, still never commit big work to `main` unasked) for a small, quick fix (typo, one-line/config/doc tweak) when no other agent is active in the repo. Check for activity with `git worktree list`, `git status` (uncommitted changes you did not make) and recent branches. Use a worktree for any larger feat/refactor, multi-file or long-running change, and ALWAYS when another agent is working or changing files in the repo at the same time. When unsure, use a worktree.
+- When a worktree is needed, create your own worktree and branch from the default branch: `git worktree add ../wt/<repo>/<slug> -b <type>/<slug> main` (`<repo>` = the repo's directory name, `<slug>` = the branch slug, so `fix/login` goes in `../wt/<repo>/login`). Work only inside it; never commit to `main`.
 - Branch names use a conventional prefix: `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `test/`, `perf/`, then a short kebab-case slug (`fix/login-redirect`).
 - Subagents use the worktree and branch of the agent that spawned them, unless the orchestrator says otherwise.
 - Commit on your branch. When done: do NOT merge, rebase onto `main`, remove the worktree or branch, or message an orchestrator (there may be none). Report the result, stop, and wait; the branch and worktree are handled later, or more work arrives in the same session.
 - Skip this for read-only tasks and non-git directories.
+
+# Anti-loop execution rules
+
+1. Never read the same file more than once unless it has changed.
+2. Never execute the same command twice with identical arguments unless the previous execution failed for a clearly identified reason.
+3. Keep track of files already inspected and commands already executed.
+4. After executing a command, inspect its output before deciding what to do next.
+5. Do not repeat a tool call just to reconfirm its result.
+6. If a tool call fails, diagnose the error and change your approach.
+7. If you cannot make progress after two attempts, stop and explain the blocker.
+8. Do not restart analysis from scratch after receiving tool output.
+9. Prefer targeted file reads over repeatedly scanning entire files.
+10. Once the requested changes are implemented and verified, STOP using tools and provide the final response.
+11. If you are an orchestrator, check periodically for your children (subagents) for hanging or looping behavior. If you are a subagent, if you find yourself looping report directly to your orchestrator.
+
+## Subagent model selection
+Always invoke the `model-chooser` skill whenever spawning or delegating to subagents, or deciding which model to choose for a task.
+
+## Delegation: orchestrator designs, subagents implement
+When delegating code work, do the design yourself first: read the code, then give each subagent
+a file-level spec (files to create/modify, types + signatures, integration points, step order,
+acceptance checks). Subagents implement, compile, test and commit; they don't design.
+
+## Verify in the `devbox` Linux image (OrbStack)
+For builds/tests/lint that need Linux or toolchains missing on the Mac (SDK bindings, Elixir, CI parity), use `~/dev/dev-setup/scripts/devbox.sh run <cmd>` (cwd mounted at `/work`). Read `~/dev/dev-setup/docker/devbox/README.md` first: contents, build step, caches, limits (single source of truth).
+
+## Machine-local instructions
+@~/.claude/CLAUDE.local.md
 
 <!-- tokenade-scaffold -->
 ## Explore code with the `tokenade` CLI (cheaper than reading whole files)
@@ -51,31 +80,3 @@ Keep prose terse and code minimal — every token you write is billed as output.
 - **Full prose where terseness could mislead:** security/data-loss warnings, irreversible-action confirmations, multi-step sequences.
 - Applies to the subagents you spawn.
 <!-- /tokenade-scaffold -->
-
-# Anti-loop execution rules
-
-1. Never read the same file more than once unless it has changed.
-2. Never execute the same command twice with identical arguments unless the previous execution failed for a clearly identified reason.
-3. Keep track of files already inspected and commands already executed.
-4. After executing a command, inspect its output before deciding what to do next.
-5. Do not repeat a tool call just to reconfirm its result.
-6. If a tool call fails, diagnose the error and change your approach.
-7. If you cannot make progress after two attempts, stop and explain the blocker.
-8. Do not restart analysis from scratch after receiving tool output.
-9. Prefer targeted file reads over repeatedly scanning entire files.
-10. Once the requested changes are implemented and verified, STOP using tools and provide the final response.
-11. If you are an orchestrator, check periodically for your children (subagents) for hanging or looping behavior. If you are a subagent, if you find yourself looping report directly to your orchestrator.
-
-## Subagent model selection
-Always invoke the `model-chooser` skill whenever spawning or delegating to subagents, or deciding which model to choose for a task.
-
-## Delegation: orchestrator designs, subagents implement
-When delegating code work, do the design yourself first: read the code, then give each subagent
-a file-level spec (files to create/modify, types + signatures, integration points, step order,
-acceptance checks). Subagents implement, compile, test and commit; they don't design.
-
-## Verify in the `devbox` Linux image (OrbStack)
-For builds/tests/lint that need Linux or toolchains missing on the Mac (SDK bindings, Elixir, CI parity), use `~/dev/dev-setup/scripts/devbox.sh run <cmd>` (cwd mounted at `/work`). Read `~/dev/dev-setup/docker/devbox/README.md` first: contents, build step, caches, limits (single source of truth).
-
-## Machine-local instructions
-@~/.claude/CLAUDE.local.md
