@@ -23,6 +23,17 @@
       {
         "hooks": [
           {
+            "_tag": "format",
+            "command": "python3 \"$HOME/.claude/hooks/format.py\"",
+            "timeout": 30,
+            "type": "command"
+          }
+        ],
+        "matcher": "Edit|Write|MultiEdit"
+      },
+      {
+        "hooks": [
+          {
             "_tag": "tokenade",
             "command": "sh -c 'TOKENADE_DEBUG_LOG=\"$HOME/.tokenade/debug.log\" tokenade hookwrap 2>/dev/null; exit 0'",
             "type": "command"
@@ -59,17 +70,6 @@
           }
         ],
         "matcher": "Edit|Write|MultiEdit"
-      },
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "_tag": "format",
-            "type": "command",
-            "command": "python3 \"$HOME/.claude/hooks/format.py\"",
-            "timeout": 30
-          }
-        ]
       }
     ],
     "PreCompact": [
@@ -85,15 +85,15 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
         "hooks": [
           {
             "_tag": "guard",
-            "type": "command",
             "command": "python3 \"$HOME/.claude/hooks/guard.py\"",
-            "timeout": 10
+            "timeout": 10,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "Bash"
       },
       {
         "hooks": [
