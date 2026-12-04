@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse guard for Bash: blocks force push, --no-verify, rm -r on / or $HOME, and printing secrets/keys.
+"""PreToolUse guard for Bash: blocks force push, --no-verify, rm -r on / or $HOME, sed -i, and printing secrets/keys.
 Text filter only (not a sandbox); permissions.deny covers the Read tool. Exit 2 = block."""
 import json, os, re, shlex, sys
 
@@ -39,6 +39,8 @@ def reason(cmd):
             return "printenv without args would dump secrets."
         if s[0] in READERS and any(SECRET_PATH.search(a) for a in s[1:]):
             return "reading secret/key files via Bash is blocked."
+        if s[0] == "sed" and any(re.fullmatch(r"-[A-Za-z]*i.*|--in-place.*", a) for a in s[1:]):
+            return "sed -i is blocked (BSD/GNU differences, silent no-ops). Use the Edit tool; for bulk edits use perl -pi or ast-grep."
         if s[0] == "git" and "--no-verify" in s:
             return "--no-verify skips git hooks (secret scan). Fix the hook failure instead."
         if s[0] == "git" and "push" in s and any(

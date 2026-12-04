@@ -8,9 +8,11 @@ from guard import reason
 blocked = ["git push --force", "git push -f origin main", "git push origin +main", "cd x && git push -fu origin b",
            "git commit --no-verify -m x", "rm -rf /", "rm -rf ~/", "sudo rm -fr $HOME", "rm -r -f /*",
            "rm -rf " + os.path.expanduser("~"), "echo hi; rm -Rf ~", "cat ~/.ssh/id_ed25519", "cat .env", "grep x app/.env.local", "head server.pem",
-           "echo $GITHUB_TOKEN", "printenv", "cat a | base64 ~/.aws/credentials"]
+           "echo $GITHUB_TOKEN", "printenv", "cat a | base64 ~/.aws/credentials",
+           "sed -i 's/a/b/' f", "sed -i '' 's/a/b/' f", "sed -i.bak s/a/b/ f", "sed -ni 's/a/b/p' f", "sed --in-place s/a/b/ f", "cd x && sed -Ei s/a/b/ f"]
 allowed = ["git push --force-with-lease", "git push -u origin main", "git commit -m 'git push --force'",
-           "rm -rf ./build", "rm -rf ~/tmp/x", "rm -f /tmp/a", "echo --no-verify", "ls -la /", "cat README.md", "ssh-add -l", "cat .envrc.md", "echo hi"]
+           "rm -rf ./build", "rm -rf ~/tmp/x", "rm -f /tmp/a", "echo --no-verify", "ls -la /", "cat README.md", "ssh-add -l", "cat .envrc.md", "echo hi",
+           "sed -n '5,10p' f", "sed 's/a/b/' f", "sed -e 's/i/x/' f", "echo sed -i x"]
 bad = [c for c in blocked if not reason(c)] + [c for c in allowed if reason(c)]
 assert not bad, bad
 
