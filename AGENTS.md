@@ -37,7 +37,7 @@ a file-level spec (files to create/modify, types + signatures, integration point
 acceptance checks). Subagents implement, compile, test and commit; they don't design.
 
 ## Verify in the `devbox` Linux image
-Builds/tests/lint needing Linux or missing toolchains: use the `devbox-verify` skill.
+Builds/tests/lint needing Linux or missing toolchains: use the `devbox-verify` skill (local, OrbStack). Linux desktop/Flutter builds, headless GUI tests, or heavy builds to keep off the laptop battery: `remote-verify` (build server `ts-homeserver`).
 
 <!-- tokenade-scaffold -->
 ## Explore code with the `tokenade` CLI (cheaper than reading whole files)
