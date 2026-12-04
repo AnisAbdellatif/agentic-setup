@@ -9,6 +9,9 @@ A portable [Claude Code](https://claude.com/claude-code) environment, rebuilt on
 - `t3/`: config for the T3 Code desktop app.
 - `.githooks/pre-commit`: gitleaks scan.
 - `CLAUDE.proton-ssh.md`: optional machine-local rules for a Proton Pass SSH agent.
+- `EXTRAS.md`: optional machine tweaks (firmware tools, Rust build cache, shared dev caches).
+
+`AGENTS.md` stays lean: always-on rules only. Situational rules (worktrees, Antigravity delegation, devbox) live in skills from [AnisAbdellatif/skills](https://github.com/AnisAbdellatif/skills) that load on demand; `INSTRUCTIONS.md` section 4 installs them.
 
 ## Deploy
 ```
@@ -19,7 +22,7 @@ The agent clones this repo to `~/dev/agentic-setup` itself and asks which compon
 Verify a machine: `sh scripts/doctor.sh`.
 
 ## Make it yours
-This is a personal setup. Fork it, replace the `AnisAbdellatif` URLs in `INSTRUCTIONS.md`, and edit `CLAUDE.md` and `settings.common.json` to taste. Read `INSTRUCTIONS.md` before letting an agent run it: it installs plugins and tools and runs shell commands on your machine.
+This is a personal setup. Fork it, replace the `AnisAbdellatif` URLs in `INSTRUCTIONS.md`, and edit `AGENTS.md` and `settings.common.json` to taste. Read `INSTRUCTIONS.md` before letting an agent run it: it installs plugins and tools and runs shell commands on your machine.
 
 ## Update
 Edit files here (or via the symlinks), then commit. See "Maintaining this file" in `INSTRUCTIONS.md`.
