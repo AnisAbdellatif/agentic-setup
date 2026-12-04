@@ -9,8 +9,7 @@ settings.local.json
 skills/graphify/
 skills/synced/
 skills/reverse-engineer-anything/
-# tokenade scaffolding artifacts
-AGENTS.md
+# tokenade scaffolding artifacts (AGENTS.md is the real hub file here, tracked: do not ignore)
 CLAUDE.md.tokenade-original
 settings.private.json
 settings.last-build.json

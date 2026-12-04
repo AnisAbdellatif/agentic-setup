@@ -9,13 +9,7 @@ Whenever you install or add a new plugin, marketplace, skill, agent, command, MC
 Use `main`, not `master`, as the default branch. When creating a new repo, `git init -b main` (or `git branch -m main` before the first commit) and push as `main`.
 
 ## Parallel work: one worktree per agent
-Applies to top-level agents (own session), not subagents. Several agents may work on the same repo at once.
-- Precheck first, reason briefly whether a worktree is needed. Skip it (edit the main checkout, still never commit big work to `main` unasked) for a small, quick fix (typo, one-line/config/doc tweak) when no other agent is active in the repo. Check for activity with `git worktree list`, `git status` (uncommitted changes you did not make) and recent branches. Use a worktree for any larger feat/refactor, multi-file or long-running change, and ALWAYS when another agent is working or changing files in the repo at the same time. When unsure, use a worktree.
-- When a worktree is needed, create your own worktree and branch from the default branch: `git worktree add ../wt/<repo>/<slug> -b <type>/<slug> main` (`<repo>` = the repo's directory name, `<slug>` = the branch slug, so `fix/login` goes in `../wt/<repo>/login`). Work only inside it; never commit to `main`.
-- Branch names use a conventional prefix: `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `test/`, `perf/`, then a short kebab-case slug (`fix/login-redirect`).
-- Subagents use the worktree and branch of the agent that spawned them, unless the orchestrator says otherwise.
-- Commit on your branch. When done: do NOT merge, rebase onto `main`, remove the worktree or branch, or message an orchestrator (there may be none). Report the result, stop, and wait; the branch and worktree are handled later, or more work arrives in the same session.
-- Skip this for read-only tasks and non-git directories.
+Top-level agents: before any non-trivial edit in a git repo, use the `worktree-workflow` skill. Never commit big work to `main` unasked; branches use `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `test/`, `perf/` prefixes.
 
 # Anti-loop execution rules
 
@@ -34,21 +28,16 @@ Applies to top-level agents (own session), not subagents. Several agents may wor
 ## Subagent model selection
 Always invoke the `model-chooser` skill whenever spawning or delegating to subagents, or deciding which model to choose for a task.
 
-## Antigravity delegation: pick by cached usage, never rotate
-Google bans automated multi-account rotation, so you never switch accounts or probe quota yourself. Never run `agyx use`, `agyx login` or `agyx usage --all`, and never run `agy`/`agyx usage` to refresh (that touches the live login).
-- **Pick:** run `agyx usage --cached` (reads a local file, no network). It lists, per account email, age, `Weekly`/`Five Hour` limit remaining % and reset time. A limit whose reset time has passed counts as 100%. Keep accounts with Five Hour > 10% and Weekly > 5%, then choose the one whose Weekly limit resets soonest (spend quota that is about to renew); ties go to the higher Five Hour. Say which account and why in one line.
-- **Map to instance:** the cache is keyed by email and the T3 Antigravity instances (`antigravity`, `antigravity_antigravity_<email>`) are separate sign-ins. Use an instance only if its name or the user has told you its email; otherwise ask the user which instance matches the chosen email.
-- **Stale or missing cache (an account's entry older than 3h, or none):** don't refresh it. Tell the user to run `agyx usage --all` in their terminal, and meanwhile use the instance used last in this thread (no history: ask).
-- **On any failure:** do not retry and do not try another instance or provider. Report the failing instance, the exact error, then ask the user to pick: another Antigravity instance (list them), or a different model/provider. Delegate again only after they answer.
-- A `403`, `PERMISSION_DENIED`, `TOS_VIOLATION` or "disabled in this account for violation of Terms of Service" error means that account is suspended: say so, and don't offer it again this session.
+## Antigravity delegation
+Before delegating to an Antigravity instance or account, use the `antigravity-delegation` skill. Never rotate accounts or run `agyx use`/`login`/`usage --all`.
 
 ## Delegation: orchestrator designs, subagents implement
 When delegating code work, do the design yourself first: read the code, then give each subagent
 a file-level spec (files to create/modify, types + signatures, integration points, step order,
 acceptance checks). Subagents implement, compile, test and commit; they don't design.
 
-## Verify in the `devbox` Linux image (OrbStack)
-For builds/tests/lint that need Linux or toolchains missing on the Mac (SDK bindings, Elixir, CI parity), use `~/dev/dev-setup/scripts/devbox.sh run <cmd>` (cwd mounted at `/work`). Read `~/dev/dev-setup/docker/devbox/README.md` first: contents, build step, caches, limits (single source of truth).
+## Verify in the `devbox` Linux image
+Builds/tests/lint needing Linux or missing toolchains: use the `devbox-verify` skill.
 
 <!-- tokenade-scaffold -->
 ## Explore code with the `tokenade` CLI (cheaper than reading whole files)
