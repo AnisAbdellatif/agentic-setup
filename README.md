@@ -3,9 +3,9 @@
 A portable [Claude Code](https://claude.com/claude-code) environment, rebuilt on any macOS or Linux machine by an LLM following [`INSTRUCTIONS.md`](INSTRUCTIONS.md).
 
 ## What's in it
-- `CLAUDE.md`, `agents/`, `commands/`, `hooks/`: symlinked into `~/.claude` by `scripts/install.sh`.
+- `AGENTS.md`, `hooks/`, `mcp.json`: symlinked into `~/.agents/` by `scripts/install.sh`, then linked into `~/.claude/` (`CLAUDE.md`, `hooks/`, `skills/`), `~/.gemini/` (`GEMINI.md`, `config/skills`, `config/mcp_config.json`, `config/hooks.json`), and `~/.codex/AGENTS.md`. (`CLAUDE.md` in the repo symlinks to `AGENTS.md`; `agents/` and `commands/` link into `~/.claude/`.)
 - `settings.common.json` plus a machine-local private settings file (credentials, never in git): compiled into `~/.claude/settings.json` by `scripts/settings.py`.
-- `hooks/guard.py` (blocks force push, `--no-verify`, destructive `rm`, secret reads) and `hooks/format.py` (auto-format on edit).
+- `hooks/guard.py` (blocks force push, `--no-verify`, destructive `rm`, secret reads) and `hooks/format.py` (auto-format on edit) — shared between Claude Code and Antigravity (`hooks/antigravity.hooks.json`).
 - `t3/`: config for the T3 Code desktop app.
 - `.githooks/pre-commit`: gitleaks scan.
 - `CLAUDE.proton-ssh.md`: optional machine-local rules for a Proton Pass SSH agent.

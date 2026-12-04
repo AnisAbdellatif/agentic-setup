@@ -2,20 +2,33 @@
 # Read-only health check of this setup. Prints "ok <what>", "MISSING <what>: <fix>" or "WARN <what>: <fix>".
 # Last line: "doctor: <n> missing". Exits 1 when n > 0.
 REPO=$(cd "$(dirname "$0")/.." && pwd)
+A="$HOME/.agents"
 C="$HOME/.claude"
+G="$HOME/.gemini"
 n=0
 ok() { echo "ok      $1"; }
 miss() { echo "MISSING $1: $2"; n=$((n + 1)); }
 warn() { echo "WARN    $1: $2"; }
 skipped() { grep -q "\"$1\"" "$C/setup-selection.json" 2>/dev/null; }
+chk_link() { [ "$(readlink "$1")" = "$2" ] && ok "link $1" || miss "link $1" "sh $REPO/scripts/install.sh --links-only"; }
 
-for i in CLAUDE.md agents commands hooks; do
-  [ "$(readlink "$C/$i")" = "$REPO/$i" ] && ok "link ~/.claude/$i" || miss "link ~/.claude/$i" "sh $REPO/scripts/install.sh --links-only"
-done
-[ -w "$REPO/CLAUDE.md" ] && miss "CLAUDE.md read-only" "chmod 444 $REPO/CLAUDE.md" || ok "CLAUDE.md read-only"
-if [ -d "$HOME/.codex" ]; then
-  [ "$(readlink "$HOME/.codex/AGENTS.md")" = "$REPO/CLAUDE.md" ] && ok "link ~/.codex/AGENTS.md" || miss "link ~/.codex/AGENTS.md" "sh $REPO/scripts/install.sh --links-only"
+chk_link "$A/AGENTS.md" "$REPO/AGENTS.md"
+chk_link "$A/hooks" "$REPO/hooks"
+chk_link "$A/mcp.json" "$REPO/mcp.json"
+[ -d "$A/skills" ] && ok "dir ~/.agents/skills" || miss "dir ~/.agents/skills" "sh $REPO/scripts/install.sh --links-only"
+[ -w "$REPO/AGENTS.md" ] && miss "AGENTS.md read-only" "chmod 444 $REPO/AGENTS.md" || ok "AGENTS.md read-only"
+
+chk_link "$C/CLAUDE.md" "$A/AGENTS.md"
+chk_link "$C/hooks" "$A/hooks"
+chk_link "$C/skills" "$A/skills"
+for i in agents commands; do chk_link "$C/$i" "$REPO/$i"; done
+if [ -d "$G" ]; then
+  chk_link "$G/GEMINI.md" "$A/AGENTS.md"
+  chk_link "$G/config/skills" "$A/skills"
+  chk_link "$G/config/mcp_config.json" "$A/mcp.json"
+  chk_link "$G/config/hooks.json" "$A/hooks/antigravity.hooks.json"
 fi
+if [ -d "$HOME/.codex" ]; then chk_link "$HOME/.codex/AGENTS.md" "$A/AGENTS.md"; fi
 
 P="$C/settings.private.json"
 if [ ! -f "$P" ]; then miss "settings.private.json" "sh $REPO/scripts/install.sh --settings-only"

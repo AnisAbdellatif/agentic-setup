@@ -1,0 +1,30 @@
+{
+  "guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/hooks/guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "format": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/hooks/format.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

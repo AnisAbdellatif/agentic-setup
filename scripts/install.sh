@@ -5,7 +5,9 @@
 # Usage: install.sh [--links-only | --githooks-only | --settings-only]
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd)
+A="$HOME/.agents"
 C="$HOME/.claude"
+G="$HOME/.gemini"
 TS=$(date +%Y%m%d-%H%M%S)
 
 link() { # link <target> <linkpath>
@@ -15,11 +17,26 @@ link() { # link <target> <linkpath>
 }
 
 links() {
-  mkdir -p "$C"
-  for i in CLAUDE.md agents commands hooks; do link "$REPO/$i" "$C/$i"; done
+  mkdir -p "$A" "$A/skills" "$C"
+  link "$REPO/AGENTS.md" "$A/AGENTS.md"
+  link "$REPO/hooks" "$A/hooks"
+  link "$REPO/mcp.json" "$A/mcp.json"
   # git drops the mode; read-only stops tokenade's cascade_dedup from stripping the file (INSTRUCTIONS §2)
-  if [ -w "$REPO/CLAUDE.md" ]; then chmod 444 "$REPO/CLAUDE.md" && echo "add  chmod 444 CLAUDE.md"; else echo "ok   CLAUDE.md read-only"; fi
-  if [ -d "$HOME/.codex" ]; then link "$REPO/CLAUDE.md" "$HOME/.codex/AGENTS.md"; else echo "skip ~/.codex/AGENTS.md (no ~/.codex)"; fi
+  if [ -w "$REPO/AGENTS.md" ]; then chmod 444 "$REPO/AGENTS.md" && echo "add  chmod 444 AGENTS.md"; else echo "ok   AGENTS.md read-only"; fi
+  link "$A/AGENTS.md" "$C/CLAUDE.md"
+  link "$A/hooks" "$C/hooks"
+  link "$A/skills" "$C/skills"
+  for i in agents commands; do link "$REPO/$i" "$C/$i"; done
+  if [ -d "$G" ]; then
+    mkdir -p "$G/config"
+    link "$A/AGENTS.md" "$G/GEMINI.md"
+    link "$A/skills" "$G/config/skills"
+    link "$A/mcp.json" "$G/config/mcp_config.json"
+    link "$A/hooks/antigravity.hooks.json" "$G/config/hooks.json"
+  else
+    echo "skip ~/.gemini (no ~/.gemini)"
+  fi
+  if [ -d "$HOME/.codex" ]; then link "$A/AGENTS.md" "$HOME/.codex/AGENTS.md"; else echo "skip ~/.codex/AGENTS.md (no ~/.codex)"; fi
 }
 
 githooks() {

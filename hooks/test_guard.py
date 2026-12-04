@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-check for guard.py: python3 hooks/test_guard.py"""
-import os, sys
+import io, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
+import guard
 from guard import reason
 
 blocked = ["git push --force", "git push -f origin main", "git push origin +main", "cd x && git push -fu origin b",
@@ -12,4 +13,20 @@ allowed = ["git push --force-with-lease", "git push -u origin main", "git commit
            "rm -rf ./build", "rm -rf ~/tmp/x", "rm -f /tmp/a", "echo --no-verify", "ls -la /", "cat README.md", "ssh-add -l", "cat .envrc.md", "echo hi"]
 bad = [c for c in blocked if not reason(c)] + [c for c in allowed if reason(c)]
 assert not bad, bad
+
+def run_main(payload):
+    old_in, old_out, old_err = sys.stdin, sys.stdout, sys.stderr
+    sys.stdin, sys.stdout, sys.stderr = io.StringIO(json.dumps(payload)), io.StringIO(), io.StringIO()
+    try:
+        rc = guard.main()
+        return rc, sys.stdout.getvalue(), sys.stderr.getvalue()
+    finally:
+        sys.stdin, sys.stdout, sys.stderr = old_in, old_out, old_err
+
+assert run_main({"tool_input": {"command": "ls"}}) == (0, "", "")
+rc, out, err = run_main({"tool_input": {"command": "git push --force"}})
+assert rc == 2 and "guard:" in err and not out
+assert run_main({"toolCall": {"name": "run_command", "args": {"CommandLine": "ls"}}}) == (0, "", "")
+rc, out, err = run_main({"toolCall": {"name": "run_command", "args": {"CommandLine": "git push --force"}}})
+assert rc == 0 and json.loads(out)["decision"] == "deny" and not err
 print("guard ok")

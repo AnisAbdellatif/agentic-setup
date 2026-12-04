@@ -60,8 +60,9 @@ def command(path, root):
 
 def main():
     try:
-        inp = json.load(sys.stdin).get("tool_input", {})
-        path = os.path.abspath(inp.get("file_path", ""))
+        raw = json.load(sys.stdin)
+        inp = raw["toolCall"].get("args", {}) if "toolCall" in raw else raw.get("tool_input", {})
+        path = os.path.abspath(inp.get("Path") or inp.get("file_path") or "")
         root = os.path.isfile(path) and root_of(path)
         cmd = root and command(path, root)
         if cmd:

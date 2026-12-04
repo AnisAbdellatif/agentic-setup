@@ -56,13 +56,15 @@ def main():
         inp = json.load(sys.stdin)
     except ValueError:
         return 0
-    r = reason(inp.get("tool_input", {}).get("command", ""))
+    ag = "toolCall" in inp
+    cmd = (inp["toolCall"].get("args", {}).get("CommandLine", "") if ag else inp.get("tool_input", {}).get("command", ""))
+    r = reason(cmd)
     if r:
+        if ag:
+            print(json.dumps({"decision": "deny", "reason": f"guard: {r}"}))
+            return 0
         print(f"guard: {r}", file=sys.stderr)
         return 2
-    out = unsandbox(inp)
-    if out:
-        print(json.dumps(out))
     return 0
 
 
