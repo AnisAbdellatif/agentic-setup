@@ -33,8 +33,10 @@ if pp.exists():
 ct = root / "Cargo.toml"
 if ct.exists():
     d = tomllib.loads(ct.read_text())
-    if ed := d.get("package", {}).get("edition"): add("rust", f"edition {ed}")
-    else: add("rust", "?")
+    # edition (2021/2024) is not a toolchain version; use rustc itself
+    import subprocess
+    try: add("rust", subprocess.run(["rustc", "--version"], capture_output=True, text=True).stdout.split()[1])
+    except (OSError, IndexError): add("rust", "?")
 gm = root / "go.mod"
 if gm.exists():
     if m := re.search(r"^go\s+([\d.]+)", gm.read_text(), re.M): add("go", m[1])
