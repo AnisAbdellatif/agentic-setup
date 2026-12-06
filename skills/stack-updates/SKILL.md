@@ -1,28 +1,36 @@
 ---
 name: stack-updates
-description: Keep coding knowledge current for the languages/frameworks in use. Before writing or migrating code for a framework or language (React, Next.js, Python, TypeScript, Rust, Go, ...) or when asked "what's new in X", check the project's pinned versions, read the cached `references/<tech>.md` notes, and refresh them from Context7 (library docs) and GitHub releases (language changes) when stale.
+description: Keep coding knowledge current for the languages/frameworks in use. Before writing or migrating code for a framework or language (React, Next.js, Python, TypeScript, Rust, Go, ...) or when asked "what's new in X", query the per-change reference store for the project's pinned version, and refresh it from Context7 (library docs) and GitHub releases/official release pages (languages) when stale or missing.
 ---
 
 # stack-updates
 
-Model training data lags releases. This skill holds short per-tech notes (`references/<tech>.md`: new APIs, deprecated → replacement, gotchas) and refreshes them on demand.
+Model training data lags releases. `references/<tech>/changes/<id>.md` holds one file per change (added/changed/deprecated/removed/gotcha) pinned to the version range where it applies. `references/<tech>/INDEX.md` is generated; never edit it. `references/<tech>/coverage` holds the lowest version with full coverage. Format: `references/_template.md`.
 
-## Workflow
+Scripts live in `~/.claude/skills/stack-updates/scripts/` (python3 ≥ 3.11). Run them as plain `python3` (not `-I`).
 
-1. Detect what the project uses and whether notes are stale:
-   `python3 ~/.claude/skills/stack-updates/scripts/detect.py [dir]`
-   Prints `tech  pinned  verified  status` (`ok` | `stale` | `missing`). Optional extra techs as args: `detect.py . python=3.14`.
-2. For each relevant tech: `ok` → read `references/<tech>.md` and apply it. Notes override your memory where they conflict.
-3. `stale`/`missing` (or the user says "refresh X") → refresh, then read:
-   - **Libraries/frameworks** (Context7; `npx -y ctx7`, needs Node 22.13+; `CONTEXT7_API_KEY` raises limits):
-     `npx -y ctx7 library <name> "<query>"` → pick the ID (prefer High reputation, the exact version tag if listed, e.g. `/vercel/next.js/v16.2.9`)
-     `npx -y ctx7 docs <id> "migration guide upgrading from <old> to <new>, breaking changes, deprecated"`
-     Run 2-3 queries: migration/breaking changes, new features, deprecations.
-   - **Languages/runtimes** (Context7 is weak here): `gh api repos/<org>/<repo>/releases --jq '.[0:5][]|.tag_name+"\n"+.body'`, or the official "What's new" page via `tokenade web <url>` (Python: docs.python.org/3/whatsnew/; Rust: github.com/rust-lang/rust RELEASES.md; Go: go.dev/doc/devel/release; TypeScript: github.com/microsoft/TypeScript releases).
-4. Rewrite `references/<tech>.md` (template: `references/_template.md`): only the delta since the previous `verified_version`, merged into the existing sections. Every non-obvious claim keeps a source URL. Update `verified_version` and `verified_on` (today). Keep the file under ~150 lines; drop entries older than two majors.
-5. Don't trust a single source blindly: if Context7 and the release notes disagree, say so in the file under `## Open questions`.
+## Use
+
+1. `python3 scripts/detect.py [dir] [tech=version ...]` → `tech pinned floor-top verified status`.
+   Status: `ok`; `stale` (notes >45 days old, or older than the pinned major); `missing`; `below-floor` (pinned version predates the notes: they are incomplete, extend history backwards before trusting them).
+2. Per relevant tech, `ok` or after a refresh:
+   - Writing code on version V: `python3 scripts/changes.py query <tech> --version V` (full text of changes active at V; `--summary` for one line each). Notes override your memory where they conflict.
+   - Migrating A→B: `python3 scripts/changes.py query <tech> --migrate A B`, then apply in order.
+3. Never recommend an API newer than the pinned version without flagging the upgrade.
+
+## Refresh (stale, missing, below-floor, or "refresh X")
+
+Only the techs the task touches.
+1. Find the sources:
+   - Libraries (Context7, `npx -y ctx7`, Node ≥ 22.13, optional `CONTEXT7_API_KEY`): `npx -y ctx7 library <name> "<query>"` → pick the ID, prefer High reputation and the exact version tag (e.g. `/vercel/next.js/v16.2.9`); then `npx -y ctx7 docs <id> "migration guide upgrading from <old> to <new>, breaking changes, deprecated"`, plus a "what's new" query.
+   - Release notes: `gh api repos/<org>/<repo>/releases/tags/<tag> --jq .body` (Next.js notes are PR-title lists: grep for breaking/deprecat/remove/stabilize). Languages: Rust `RELEASES.md` (`gh api repos/rust-lang/rust/contents/RELEASES.md -H "Accept: application/vnd.github.raw"`), Python docs.python.org/3/whatsnew/, go.dev/doc/devel/release, TypeScript releases. Fetch big pages with `tokenade web <url>` or save to /tmp and grep.
+2. Write one file per change that would make a model's code wrong or outdated: breaking changes, removals, deprecations, new idioms, gotchas. Skip trivia. Each file: ≤ 15 lines, one-line summary first, a `source` URL, `verified_on` today. One `stabilized-apis-<version>` file per release is fine for std API lists.
+3. If a change makes an older one obsolete, set the older file's `until` and/or put `supersedes: <old id>` on the new one. Never rewrite old entries otherwise. Skip changes that were reverted in the same release.
+4. Unsure of a detail (`since`, replacement, config key)? State it in the body ("assumed", "title only", "from memory"), never guess silently. If sources disagree, record both.
+5. `python3 scripts/changes.py index` lints all files and regenerates `INDEX.md`; fix every error it prints.
+6. Extending history backwards: lower `references/<tech>/coverage` to the oldest version you fully processed (all of Language/Cargo/Compat/APIs sections). Never lower it for a partial pass. Don't backfill beyond what a project pins or a migration needs.
 
 ## Rules
-- Notes describe the pinned version first, latest second. Never recommend an API newer than the project's pinned version without flagging the upgrade.
-- Refresh only the techs the task touches, not the whole stack.
-- Don't write secrets (API keys) into references.
+- Never put secrets (API keys) in references.
+- Re-verify the oldest `verified_on` first when auditing freshness.
+- Tests: `python3 scripts/test_changes.py`.
