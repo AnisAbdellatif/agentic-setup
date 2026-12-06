@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""List techs+pinned versions in a project and whether references/<tech>.md is fresh."""
+"""List techs+pinned versions in a project and whether references/<tech>/changes is fresh."""
 import json, re, sys, tomllib
+import changes  # sibling module
 from datetime import date
 from pathlib import Path
 
-REF = Path(__file__).resolve().parent.parent / "references"
+REF = changes.REF
 STALE_DAYS = 45
 root = Path(sys.argv[1] if len(sys.argv) > 1 and "=" not in sys.argv[1] else ".")
 found = {}
@@ -40,14 +41,13 @@ if gm.exists():
 for a in sys.argv[1:]:  # manual overrides: tech=version
     if "=" in a: add(*a.split("=", 1))
 
-print(f"{'tech':<14}{'pinned':<16}{'verified':<12}status")
+print(f"{'tech':<14}{'pinned':<16}{'covers up to':<14}{'verified':<12}status")
 for tech, pinned in sorted(found.items()):
-    f = REF / f"{tech}.md"
-    if not f.exists():
-        print(f"{tech:<14}{pinned:<16}{'-':<12}missing"); continue
-    fm = dict(re.findall(r"^(\w+):\s*(.+)$", f.read_text().split("---")[1], re.M))
-    vv, von = fm.get("verified_version", "?"), fm.get("verified_on", "")
-    age = (date.today() - date.fromisoformat(von)).days if von else 9999
-    major = lambda v: re.match(r"\D*(\d+)", v)[1] if re.match(r"\D*(\d+)", v) else v
-    ok = age <= STALE_DAYS and (pinned == "?" or major(vv) == major(pinned) or major(vv) > major(pinned))
-    print(f"{tech:<14}{pinned:<16}{vv:<12}{'ok' if ok else 'stale'}")
+    ch = changes.load(tech) if (REF / tech / "changes").is_dir() else []
+    if not ch:
+        print(f"{tech:<14}{pinned:<16}{'-':<14}{'-':<12}missing"); continue
+    top = max((c["since"] for c in ch), key=changes.ver)
+    von = max(c["verified_on"] for c in ch)
+    age = (date.today() - date.fromisoformat(von)).days
+    behind = pinned != "?" and changes.ver(pinned)[0] > changes.ver(top)[0]
+    print(f"{tech:<14}{pinned:<16}{top:<14}{von:<12}{'stale' if age > STALE_DAYS or behind else 'ok'}")
