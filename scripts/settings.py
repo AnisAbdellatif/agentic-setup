@@ -24,6 +24,8 @@ SEL = os.path.join(HOME, "setup-selection.json")
 MCP = os.path.join(REPO, "mcp.json")
 CLAUDE_JSON = os.path.expanduser("~/.claude.json")
 MISSING = object()
+# tokenade installs rewrite hooks with the binary's absolute path (bin link or the npm platform package)
+TOK = r"(?:/opt/homebrew|/usr/local)(?:/bin|/lib/node_modules/@tokenade/cli/node_modules/@tokenade/cli-[\w-]+)/tokenade"
 
 
 def load(p):
@@ -46,9 +48,10 @@ def save(p, d, mode):
 def norm(v):
     """Make a value portable before it goes into the shared file: $HOME, bare tokenade."""
     if isinstance(v, str):
-        v = re.sub(r"'\\''(?:/opt/homebrew/bin|/usr/local/bin)/tokenade'\\''", "tokenade", v)
+        v = re.sub(r"'\\''" + TOK + r"'\\''", "tokenade", v)
         v = re.sub(r"'\\''" + re.escape(os.path.expanduser("~")) + r"/(\.tokenade/debug\.log)'\\''", r'"$HOME/\1"', v)
-        return re.sub(r"(?:/opt/homebrew/bin|/usr/local/bin)/tokenade\b", "tokenade", v)
+        v = re.sub("'" + TOK + "'", "tokenade", v)
+        return re.sub(TOK + r"\b", "tokenade", v)
     if isinstance(v, dict):
         return {k: norm(x) for k, x in v.items()}
     return [norm(x) for x in v] if isinstance(v, list) else v
@@ -128,7 +131,7 @@ def pull():
     changed = []
     for path in sorted(set(before) | set(after)):
         new = after.get(path, MISSING)
-        if before.get(path, MISSING) == new:
+        if norm(before.get(path, MISSING)) == norm(new):  # tokenade path rewrites are not edits
             continue
         if new is MISSING:
             drop(common, path)
