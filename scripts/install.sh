@@ -48,7 +48,7 @@ githooks() {
 settings() {
   P="$C/settings.private.json"
   if [ -f "$P" ]; then echo "ok   $P"
-  else (umask 077; cp "$REPO/settings.private.example.json" "$P") && echo "add  $P (fill in ANTHROPIC_AUTH_KEY)"; fi
+  else (umask 077; cp "$REPO/settings.private.example.json" "$P") && echo "add  $P (machine-local overrides)"; fi
   python3 "$REPO/scripts/settings.py" build | sed -e 's/^built/add  built/' -e 's/^unchanged/ok   unchanged/'
 }
 

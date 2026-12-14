@@ -18,24 +18,6 @@
         "claude-haiku-5-5",
         "claude-haiku-4-5"
       ]
-    },
-    "omniroute": {
-      "hiddenModels": [
-        "claude-fable-5",
-        "claude-opus-5",
-        "claude-opus-4-7",
-        "claude-opus-4-5",
-        "claude-sonnet-5",
-        "claude-haiku-4-5",
-        "claude-haiku-5-5",
-        "claude-sonnet-4-6",
-        "claude-opus-4-6",
-        "claude-opus-4-8",
-        "claude-fable-5-1",
-        "claude-sonnet-5-5",
-        "claude-opus-5-5"
-      ],
-      "modelOrder": []
     }
   },
   "defaultAutoPull": true,
@@ -69,11 +51,6 @@
       "driver": "claudeAgent",
       "environment": [
         {
-          "name": "ANTHROPIC_BASE_URL",
-          "value": "http://<omniroute-host>:20128",
-          "sensitive": false
-        },
-        {
           "name": "CLAUDE_CODE_SUBAGENT_MODEL",
           "value": "claude-opus-4-8",
           "sensitive": false
@@ -105,39 +82,6 @@
         "customModels": [
           "antigravity/gemini-3.8-flash-medium"
         ]
-      }
-    },
-    "omniroute": {
-      "driver": "claudeAgent",
-      "displayName": "Omniroute",
-      "environment": [
-        {
-          "name": "ANTHROPIC_BASE_URL",
-          "value": "http://<omniroute-host>:20128",
-          "sensitive": false
-        },
-        {
-          "name": "ANTHROPIC_AUTH_TOKEN",
-          "value": "",
-          "sensitive": true,
-          "valueRedacted": true
-        },
-        {
-          "name": "ANTHROPIC_API_KEY",
-          "value": "",
-          "sensitive": false
-        },
-        {
-          "name": "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY",
-          "value": "1",
-          "sensitive": false
-        }
-      ],
-      "enabled": true,
-      "config": {
-        "homePath": "~/.claude-omniroute",
-        "autoCompactWindow": "300000",
-        "customModels": []
       }
     },
     "antigravity_account_2": {

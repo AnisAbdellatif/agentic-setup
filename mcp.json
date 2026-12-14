@@ -1,3 +1,19 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "guestpilot": {
+      "command": "sh",
+      "args": ["-c", "exec uv --directory \"$HOME/dev/guestpilot\" run utm-mcp"]
+    },
+    "craft-anything": {
+      "command": "sh",
+      "args": ["-c", "exec \"$HOME/.local/bin/craft-anything-cli\" mcp --allow-run"]
+    },
+    "craft-anything-win": {
+      "command": "ssh",
+      "args": ["-T", "ts-homeserver", "~/ca-setup/ca-vm-mcp.sh"]
+    },
+    "juice": {
+      "serverUrl": "https://api.tryjuice.ai/mcp"
+    }
+  }
 }

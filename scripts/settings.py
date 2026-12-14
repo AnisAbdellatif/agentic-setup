@@ -5,6 +5,8 @@
   build  write the merge (private wins; dicts merge, other values replace)
   Selection: ~/.claude/setup-selection.json {"skip": ["tokenade", "plugin:ponytail", ...]} filters the build
   (tokenade hooks + statusLine, named plugins and their marketplaces); written by the setup interview.
+  Also copies the servers in this repo's mcp.json (= ~/.agents/mcp.json, shared with Antigravity)
+  into ~/.claude.json: Claude Code reads user-scope MCP servers from nowhere else.
   pull   fold edits that Claude/tools made to ~/.claude/settings.json back into the source files:
          keys already in the private file stay private, new env vars named like a secret or
          base URL go private, everything else goes to settings.common.json
@@ -19,6 +21,8 @@ OUT = os.path.join(HOME, "settings.json")
 SNAP = os.path.join(HOME, "settings.last-build.json")  # last build, to tell tool edits from source edits
 PRIVATE_ENV = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|BASE_URL", re.I)
 SEL = os.path.join(HOME, "setup-selection.json")
+MCP = os.path.join(REPO, "mcp.json")
+CLAUDE_JSON = os.path.expanduser("~/.claude.json")
 MISSING = object()
 
 
@@ -150,6 +154,23 @@ def build():
     return wrote
 
 
+def mcp():
+    """Merge mcp.json servers into ~/.claude.json; keys only there (env, secrets) stay. Never removes a server."""
+    shared = load(MCP).get("mcpServers", {})
+    if not shared or not os.path.isfile(CLAUDE_JSON):
+        return False
+    cj = load(CLAUDE_JSON)
+    servers = cj.setdefault("mcpServers", {})
+    for name, s in shared.items():
+        if "serverUrl" in s:  # Antigravity's remote form -> Claude's
+            s = {"type": "http", "url": s["serverUrl"], **{k: v for k, v in s.items() if k != "serverUrl"}}
+        servers[name] = merge(servers.get(name, {}), s)
+    if cj == load(CLAUDE_JSON):
+        return False
+    save(CLAUDE_JSON, cj, 0o600)
+    return True
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "sync"
     if cmd not in ("sync", "build", "pull"):
@@ -159,6 +180,7 @@ def main():
         print("pulled: " + (", ".join(changed) if changed else "nothing"))
     if cmd in ("sync", "build"):
         print(f"{'built' if build() else 'unchanged'}: {OUT}")
+        print(f"{'built' if mcp() else 'unchanged'}: {CLAUDE_JSON} mcpServers")
 
 
 if __name__ == "__main__":

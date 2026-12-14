@@ -130,7 +130,7 @@
       {
         "hooks": [
           {
-            "command": "sh -c 'r=$(dirname \"$(readlink \"$HOME/.claude/CLAUDE.md\")\") && python3 \"$r/scripts/settings.py\" >/dev/null 2>&1; command -v t3-omniroute-sync >/dev/null && t3-omniroute-sync --link-only >/dev/null 2>&1; exit 0'",
+            "command": "sh -c 'r=$(dirname \"$(readlink \"$HOME/.claude/CLAUDE.md\")\") && python3 \"$r/scripts/settings.py\" >/dev/null 2>&1; exit 0'",
             "timeout": 30,
             "type": "command"
           }
