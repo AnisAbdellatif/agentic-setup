@@ -1,5 +1,15 @@
 {
   "model": "claude-sonnet-5-5",
+  "env": {
+    "TOKENADE_NO_BATCH_NUDGE": "1",
+    "TOKENADE_NO_READ_HINT": "1",
+    "TOKENADE_NO_SEARCH_HINT": "1",
+    "TOKENADE_NO_LARGE_FILE_NUDGE": "1",
+    "TOKENADE_NO_WRITE_NUDGE": "1",
+    "TOKENADE_NO_LOOP_NUDGE": "1",
+    "TOKENADE_NO_HEAD_ADVISORY": "1",
+    "TOKENADE_NO_READ_SEARCH_STEER": "1"
+  },
   "hooks": {
     "PostToolUse": [
       {

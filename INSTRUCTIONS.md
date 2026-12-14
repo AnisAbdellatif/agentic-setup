@@ -71,7 +71,7 @@ A harmless "PromptScript does not support global skill installation" error may p
 
 ### tokenade
 - Install: `npm install -g @tokenade/cli`. Check: `tokenade --version`.
-- Why: hooks + statusline in `settings.common.json` call it; `tokenade style auto` (default) sets terse response style; its hooks maintain the `<!-- tokenade-scaffold -->` block in `AGENTS.md`/`CLAUDE.md` (CLI usage + lean-output rules) and re-add it if removed.
+- Why: hooks + statusline in `settings.common.json` call it; `tokenade style auto` (default) sets terse response style; its hooks append a `<!-- tokenade-scaffold -->` block to `AGENTS.md`/`CLAUDE.md` (CLI usage + lean-output rules). That text is kept once in `AGENTS.tokenade.md` (imported from `AGENTS.md` via `@AGENTS.tokenade.md`), and `AGENTS.md`/`AGENTS.tokenade.md` stay `chmod 444` so the hooks can't rewrite them (`chmod u+w` to edit, then `chmod 444` again). If a block reappears in `AGENTS.md` (hooks can replace a read-only file by atomic rename), delete it and check `git diff AGENTS.md`. `settings.common.json` sets `TOKENADE_NO_*` env vars to silence its nudges.
 
 ### graphify
 - Install: `uv tool install graphifyy`, then `graphify install --platform claude`. Check: `graphify --help`; `~/.claude/skills/graphify/SKILL.md` exists.
