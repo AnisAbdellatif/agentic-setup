@@ -6,14 +6,14 @@
   Selection: ~/.claude/setup-selection.json {"skip": ["tokenade", "plugin:ponytail", ...]} filters the build
   (tokenade hooks + statusLine, named plugins and their marketplaces); written by the setup interview.
   Also copies the servers in this repo's mcp.json (= ~/.agents/mcp.json, shared with Antigravity)
-  into ~/.claude.json: Claude Code reads user-scope MCP servers from nowhere else.
+  into ~/.claude.json: Claude Code reads user-scope MCP servers from nowhere else. "mcp:<name>" in skip leaves one out.
   pull   fold edits that Claude/tools made to ~/.claude/settings.json back into the source files:
          keys already in the private file stay private, new env vars named like a secret or
          base URL go private, everything else goes to settings.common.json
 """
 import copy, json, os, re, sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 HOME = os.path.expanduser("~/.claude")  # not CLAUDE_CONFIG_DIR: that may point at another folder
 COMMON = os.path.join(REPO, "settings.common.json")
 PRIVATE = os.path.join(HOME, "settings.private.json")
@@ -164,7 +164,10 @@ def mcp():
         return False
     cj = load(CLAUDE_JSON)
     servers = cj.setdefault("mcpServers", {})
+    skip = set(load(SEL).get("skip", []))
     for name, s in shared.items():
+        if "mcp:" + name in skip:
+            continue
         if "serverUrl" in s:  # Antigravity's remote form -> Claude's
             s = {"type": "http", "url": s["serverUrl"], **{k: v for k, v in s.items() if k != "serverUrl"}}
         servers[name] = merge(servers.get(name, {}), s)

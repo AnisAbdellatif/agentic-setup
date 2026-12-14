@@ -130,7 +130,7 @@
       {
         "hooks": [
           {
-            "command": "sh -c 'r=$(dirname \"$(readlink \"$HOME/.claude/CLAUDE.md\")\") && python3 \"$r/scripts/settings.py\" >/dev/null 2>&1; exit 0'",
+            "command": "sh -c 'python3 \"$HOME/.agents/hooks/../scripts/settings.py\" >/dev/null 2>&1; exit 0'",
             "timeout": 30,
             "type": "command"
           }
