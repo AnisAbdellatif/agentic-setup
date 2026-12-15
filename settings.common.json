@@ -176,7 +176,6 @@
   "enabledPlugins": {
     "academic-research-skills@academic-research-skills": true,
     "goldfish@goldfish": true,
-    "humanizer@humanizer": true,
     "ponytail@ponytail": true,
     "agent-estimate@agent-estimate-marketplace": true
   },
@@ -197,12 +196,6 @@
       "source": {
         "source": "git",
         "url": "https://github.com/anortham/goldfish.git"
-      }
-    },
-    "humanizer": {
-      "source": {
-        "source": "git",
-        "url": "https://github.com/blader/humanizer.git"
       }
     },
     "ponytail": {
