@@ -11,19 +11,9 @@ Use `main`, not `master`, as the default branch. When creating a new repo, `git 
 ## Parallel work: one worktree per agent
 Top-level agents: before any non-trivial edit in a git repo, use the `worktree-workflow` skill. Never commit big work to `main` unasked; branches use `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`, `test/`, `perf/` prefixes.
 
-# Anti-loop execution rules
+# Avoiding loops
 
-1. Never read the same file more than once unless it has changed.
-2. Never execute the same command twice with identical arguments unless the previous execution failed for a clearly identified reason.
-3. Keep track of files already inspected and commands already executed.
-4. After executing a command, inspect its output before deciding what to do next.
-5. Do not repeat a tool call just to reconfirm its result.
-6. If a tool call fails, diagnose the error and change your approach.
-7. If you cannot make progress after two attempts, stop and explain the blocker.
-8. Do not restart analysis from scratch after receiving tool output.
-9. Prefer targeted file reads over repeatedly scanning entire files.
-10. Once the requested changes are implemented and verified, STOP using tools and provide the final response.
-11. If you are an orchestrator, check periodically for your children (subagents) for hanging or looping behavior. If you are a subagent, if you find yourself looping report directly to your orchestrator.
+Don't repeat a tool call or command just to reconfirm a result you already have; re-read a file only when it may have changed or its content has left your context (e.g. after compaction). When something fails, diagnose it and change approach; after two failed attempts at the same step, stop and explain the blocker. Orchestrators: check subagents for hanging or looping. Subagents: if you find yourself looping, report it to your orchestrator instead of retrying.
 
 ## Subagent model selection
 Always invoke the `model-chooser` skill whenever spawning or delegating to subagents, or deciding which model to choose for a task.
