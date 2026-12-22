@@ -33,7 +33,6 @@
       {
         "hooks": [
           {
-            "_tag": "format",
             "command": "python3 \"$HOME/.claude/hooks/format.py\"",
             "timeout": 30,
             "type": "command"
@@ -97,7 +96,6 @@
       {
         "hooks": [
           {
-            "_tag": "guard",
             "command": "python3 \"$HOME/.claude/hooks/guard.py\"",
             "timeout": 10,
             "type": "command"
@@ -240,5 +238,37 @@
       "Read(~/.claude/settings.private.json)",
       "Read(~/.claude/.credentials.json)"
     ]
+  },
+  "modelSettings": {
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    }
   }
 }

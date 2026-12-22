@@ -40,7 +40,7 @@
   "providerInstances": {
     "codex": {
       "driver": "codex",
-      "enabled": false
+      "enabled": true
     },
     "antigravity": {
       "driver": "antigravity",
