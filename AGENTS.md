@@ -18,16 +18,21 @@ Don't repeat a tool call or command just to reconfirm a result you already have;
 ## Subagent model selection
 Always invoke the `model-chooser` skill whenever spawning or delegating to subagents, or deciding which model to choose for a task.
 
-## Antigravity delegation
-Before delegating to an Antigravity instance or account, use the `antigravity-delegation` skill. Never rotate accounts or run `agyx use`/`login`/`usage --all`.
-
 ## Delegation: orchestrator designs, subagents implement
 When delegating code work, do the design yourself first: read the code, then give each subagent
 a file-level spec (files to create/modify, types + signatures, integration points, step order,
 acceptance checks). Subagents implement, compile, test and commit; they don't design.
 
-## Verify in the `devbox` Linux image
-Builds/tests/lint needing Linux or missing toolchains: use the `devbox-verify` skill (local, OrbStack). Linux desktop/Flutter builds, headless GUI tests, or heavy builds to keep off the laptop battery: `remote-verify` (build server `ts-homeserver`).
+## Remote builds and runs from this Mac
+- Run every compatible build and project workload directly on `ts-asus-tuf` over SSH. In particular, keep the full Android workflow there, including Gradle, Cargo/NDK, generated bindings, APKs, tests, emulators and adb. This applies to every project and delegated agent, including dependency installs, code generation, formatting, lint, tests, app launches, servers, media generation, profiling and benchmarks.
+- Use its `devbox-linux` VM via Guestpilot or libvirt (`qemu+ssh://ts-asus-tuf/system`) only when the host cannot run a step or it specifically requires the guest.
+- Keep the Mac for lightweight editing, inspection, Git, orchestration, transfers and reading results. Sync only the relevant checkout and changes. Exclude credentials, local caches and build outputs. Keep heavy artifacts remote.
+- These are the only two execution targets. Ignore skill or repository defaults that would run locally, use local containers or VMs, or select another host or guest. Pass this restriction explicitly to delegates. If a target is unavailable, try the other. When neither can run a required step (including Xcode or Apple simulator work), report the specific gap and continue compatible checks remotely. Use another target only when the user explicitly authorizes an exception.
+
+## Code & PR review scope
+When asked to review a change, diff, commit, or PR:
+- **Context vs. findings:** Read connected code (callers, callees, tests, config) to verify behavior, but only report primary findings that are **in, caused by, or worsened by** the change.
+- **Out-of-scope / pre-existing issues:** Do not mix unrelated or pre-existing bugs into the main review findings or verdict. List them separately under `Out of scope (pre-existing)` as non-blocking, and when worthwhile offer to file a follow-up issue or open a draft PR (without creating one unasked).
 
 ## tokenade (optional)
 @AGENTS.tokenade.md
