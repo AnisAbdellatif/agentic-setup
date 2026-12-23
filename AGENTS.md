@@ -35,4 +35,8 @@ When asked to review a change, diff, commit, or PR:
 - **Out-of-scope / pre-existing issues:** Do not mix unrelated or pre-existing bugs into the main review findings or verdict. List them separately under `Out of scope (pre-existing)` as non-blocking, and when worthwhile offer to file a follow-up issue or open a draft PR (without creating one unasked).
 
 ## tokenade (optional)
+<!-- tokenade-scaffold -->
+
 @AGENTS.tokenade.md
+
+<!-- /tokenade-scaffold -->
