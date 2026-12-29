@@ -11,7 +11,7 @@ A portable [Claude Code](https://claude.com/claude-code) environment, rebuilt on
 - `CLAUDE.proton-ssh.md`: optional machine-local rules for a Proton Pass SSH agent.
 - `EXTRAS.md`: optional machine tweaks (firmware tools, Rust build cache, shared dev caches).
 
-`AGENTS.md` stays lean: always-on rules only. Situational rules (worktrees, Antigravity delegation, devbox) live in skills from [AnisAbdellatif/skills](https://github.com/AnisAbdellatif/skills) that load on demand; `INSTRUCTIONS.md` section 4 installs them.
+`AGENTS.md` stays lean: always-on rules only. Situational rules (worktrees, devbox) live in skills from [AnisAbdellatif/skills](https://github.com/AnisAbdellatif/skills) that load on demand; `INSTRUCTIONS.md` section 4 installs them.
 
 ## Deploy
 ```
