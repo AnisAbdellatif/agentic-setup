@@ -8,28 +8,11 @@
     "TOKENADE_NO_WRITE_NUDGE": "1",
     "TOKENADE_NO_LOOP_NUDGE": "1",
     "TOKENADE_NO_HEAD_ADVISORY": "1",
-    "TOKENADE_NO_READ_SEARCH_STEER": "1"
+    "TOKENADE_NO_READ_SEARCH_STEER": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000"
   },
   "hooks": {
     "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "sh -c 'TOKENADE_DEBUG_LOG=\"$HOME/.tokenade/debug.log\" tokenade hookwrap-websearch-post 2>/dev/null; exit 0'",
-            "type": "command"
-          }
-        ],
-        "matcher": "WebSearch"
-      },
-      {
-        "hooks": [
-          {
-            "command": "sh -c 'TOKENADE_DEBUG_LOG=\"$HOME/.tokenade/debug.log\" tokenade hookwrap-mcp-post 2>/dev/null; exit 0'",
-            "type": "command"
-          }
-        ],
-        "matcher": "mcp__.*"
-      },
       {
         "hooks": [
           {
@@ -79,6 +62,26 @@
           }
         ],
         "matcher": "Edit|Write|MultiEdit"
+      },
+      {
+        "hooks": [
+          {
+            "_tag": "tokenade-websearch-post",
+            "command": "sh -c 'TOKENADE_DEBUG_LOG=\"$HOME/.tokenade/debug.log\" tokenade hookwrap-websearch-post 2>/dev/null; exit 0'",
+            "type": "command"
+          }
+        ],
+        "matcher": "WebSearch"
+      },
+      {
+        "hooks": [
+          {
+            "_tag": "tokenade-mcp-post",
+            "command": "sh -c 'TOKENADE_DEBUG_LOG=\"$HOME/.tokenade/debug.log\" tokenade hookwrap-mcp-post 2>/dev/null; exit 0'",
+            "type": "command"
+          }
+        ],
+        "matcher": "mcp__.*"
       }
     ],
     "PreCompact": [
@@ -211,7 +214,7 @@
   },
   "subagentPromptCacheTtl": "1h",
   "effortLevel": "medium",
-  "autoCompactWindow": 300000,
+  "autoCompactWindow": 500000,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "switchModelsOnFlag": false,
@@ -219,7 +222,7 @@
   "agentPushNotifEnabled": true,
   "_tokenadeAutoCompact": {
     "pct": 50,
-    "window": 300000
+    "window": 500000
   },
   "permissions": {
     "deny": [
