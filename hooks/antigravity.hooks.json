@@ -1,29 +1,43 @@
 {
-  "guard": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$HOME/.agents/hooks/guard.py\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
   "format": {
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file",
         "hooks": [
           {
-            "type": "command",
             "command": "python3 \"$HOME/.agents/hooks/format.py\"",
-            "timeout": 30
+            "timeout": 30,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "write_file|edit_file"
+      }
+    ]
+  },
+  "guard": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python3 \"$HOME/.agents/hooks/guard.py\"",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "run_command"
+      }
+    ]
+  },
+  "tokenade": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "sh -c 'TOKENADE_DEBUG_LOG='\\''/Users/anisabdellatif/.tokenade/debug.log'\\'' '\\''/opt/homebrew/lib/node_modules/@tokenade/cli/node_modules/@tokenade/cli-darwin-arm64/tokenade'\\'' hookwrap-pretool 2>/dev/null; exit 0'",
+            "timeout": 60,
+            "type": "command"
+          }
+        ],
+        "matcher": "run_command"
       }
     ]
   }
